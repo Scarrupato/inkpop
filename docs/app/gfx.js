@@ -264,7 +264,10 @@ export function tintFor(bar, behind, strong) {
 export function paintBlur(c, b) { c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; c.drawImage(b.img, b.area.x, b.area.y, b.area.w, b.area.h); }
 export function glass(g, r, rad, bg, bar) {
   const c = g.c, path = roundR(r, rad), dark = lum(bar) < 140;
-  if (bg) {
+  if (bg?.css) { // the blur is a page element under this canvas: cut a window for it
+    c.save(); c.globalCompositeOperation = 'destination-out'; g.fill(0xff000000, path); c.restore();
+    g.fill(alpha(tintFor(bar, bg.behind, false), bar), path);
+  } else if (bg) {
     c.save(); c.beginPath(); c.translate(g.off, g.off); c.clip(path); c.translate(-g.off, -g.off); paintBlur(c, bg); c.restore();
     g.fill(alpha(tintFor(bar, bg.behind, false), bar), path);
   } else g.fill(alpha(250, bar), path);

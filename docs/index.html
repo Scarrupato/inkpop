@@ -1,67 +1,92 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="intro">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>InkPop: draw on your screen</title>
 <meta name="description" content="A small toolbar for Windows that draws over any app. Mark up the screen, hide what is private, snip it and paste it. Free, open source, under 1 MB.">
-<link rel="canonical" href="https://scaruppato.github.io/inkpop/">
+<link rel="canonical" href="https://scarrupato.github.io/inkpop/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="InkPop: draw on your screen">
-<meta property="og:description" content="Mark up the screen, hide what is private, snip it and paste it. Try the real interface in your browser.">
-<meta property="og:url" content="https://scaruppato.github.io/inkpop/">
-<meta property="og:image" content="https://scaruppato.github.io/inkpop/share.jpg">
+<meta property="og:description" content="Mark up the screen, hide what is private, snip it and paste it. Try it on the website itself.">
+<meta property="og:url" content="https://scarrupato.github.io/inkpop/">
+<meta property="og:image" content="https://scarrupato.github.io/inkpop/share.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" href="fonts/Quicksand-Variable.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="site.css">
+<noscript><style>.veil{display:none}</style></noscript>
 <script type="module" src="site.js"></script>
 </head>
 <body>
-<a class="skip" href="#shortcuts">Skip the demo</a>
-<header class="top wrap">
-  <a class="logo" href="#top" aria-label="InkPop"><img src="inkpop-horizontal-black.svg" alt="" width="124" height="32"></a>
-  <nav aria-label="Page">
-    <a href="#shortcuts">Shortcuts</a>
-    <a href="#questions">Questions</a>
-    <a href="https://github.com/Scaruppato/inkpop">GitHub</a>
-  </nav>
+<header class="top" id="header">
+  <a class="logo" href="#top" aria-label="InkPop, back to the top"><img src="inkpop-horizontal-black.svg" alt="" width="171" height="44"></a>
+  <a class="btn btn--top" aria-label="Download for Windows" href="https://github.com/Scarrupato/inkpop/releases/latest/download/InkPop.exe"><svg class="win" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2h9.4v9.4H2zM12.6 2H22v9.4h-9.4zM2 12.6h9.4V22H2zM12.6 12.6H22V22h-9.4z"/></svg><span>Download for Windows</span></a>
 </header>
 
-<main id="top">
-  <section class="hero wrap">
-    <h1>Draw on your screen</h1>
-    <div class="hero__side">
-      <p>Press <b>Win+Shift+D</b>, mark up whatever is in front of you, snip it and paste it.</p>
-      <a class="btn" href="https://github.com/Scaruppato/inkpop/releases/latest/download/InkPop.exe">Download for Windows</a>
-      <small>Free and open source. 862 KB, Windows 10 and 11.</small>
+<main>
+  <section class="hero" id="start">
+    <svg class="hero__logo" viewBox="0 0 994 256" role="img" aria-label="InkPop"><g transform="translate(0 0) scale(1)"><g transform="translate(-6 0)"><path pathLength="1" class="frame" d="M216 92 V84 A44 44 0 0 0 172 40 H84 A44 44 0 0 0 40 84 V172 A44 44 0 0 0 84 216 H172 A44 44 0 0 0 216 172 V156" fill="none" stroke="#000" stroke-width="20" stroke-linecap="round"/><path pathLength="1" class="ink" d="M78 184 C86 130 128 70 182 84 C210 92 206 162 162 162 C120 162 128 124 178 124 H236" fill="none" stroke="#000" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/></g></g><g transform="translate(310.0 176) scale(1)"><path d="M0 0 V-100 M50 -100 V0 M50 -62 A38 38 0 0 1 126 -62 V0 M174 -150 V0 M236 -100 L178 -42 M198 -60 L240 0 M290 -100 V52 M290 -50 A50 50 0 1 1 390 -50 A50 50 0 1 1 290 -50 M478 -102 A52 52 0 1 1 478 2 A52 52 0 1 1 478 -102 M566 -100 V52 M566 -50 A50 50 0 1 1 666 -50 A50 50 0 1 1 566 -50" fill="none" stroke="#000" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/><circle cx="0" cy="-136" r="15.0" fill="#000"/></g></svg>
+    <div class="hero__row">
+      <h1>Draw on your <span class="under">screen</span></h1>
+      <div class="hero__get">
+        <p>This page is the demo. Drag anywhere to draw on it. Links and scrolling still work.</p>
+        <a class="btn btn--big" href="https://github.com/Scarrupato/inkpop/releases/latest/download/InkPop.exe"><svg class="win" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2h9.4v9.4H2zM12.6 2H22v9.4h-9.4zM2 12.6h9.4V22H2zM12.6 12.6H22V22h-9.4z"/></svg><span>Download for Windows</span></a>
+        <small>Free and open source. 862 KB, Windows 10 and 11.</small>
+      </div>
     </div>
   </section>
 
-  <section class="demo wrap" aria-label="InkPop demo">
-    <div class="stage" id="stage">
-      <canvas class="desk" aria-hidden="true"></canvas>
-      <canvas class="layer" tabindex="0" role="application" aria-label="InkPop running over a map. Every tool has a key, listed under Shortcuts. Escape closes InkPop, Enter opens it again."></canvas>
-      <textarea class="typing" aria-label="Text to write on the screen" tabindex="-1" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
-      <input class="color" type="color" tabindex="-1" aria-hidden="true">
-      <div class="launch"><button type="button" class="btn">Open InkPop</button></div>
-    </div>
-    <div class="try">
-      <p>This is InkPop itself, running in the page. Use every button, or let it show you:</p>
-      <ul>
-        <li><button type="button" data-show="hide">Hide the phone number</button></li>
-        <li><button type="button" data-show="number">Number the stops</button></li>
-        <li><button type="button" data-show="snip">Snip the note</button></li>
-        <li><button type="button" data-show="use">Move the map below</button></li>
-        <li><button type="button" data-show="pause">Pause the traffic</button></li>
-        <li><button type="button" data-show="look">Change the theme</button></li>
-      </ul>
-    </div>
+  <section class="panel " id="draw">
+    <div class="say"><h2>Point at it</h2><p>Drag on the plan. Pick another tool here or in the bar.</p><div class="tools"><button type="button" class="tool" data-key="p"><kbd>P</kbd>Pen</button><button type="button" class="tool" data-key="h"><kbd>H</kbd>Highlighter</button><button type="button" class="tool" data-key="a"><kbd>A</kbd>Arrow</button><button type="button" class="tool" data-key="e"><kbd>E</kbd>Ellipse</button><button type="button" class="tool" data-key="t"><kbd>T</kbd>Text</button></div></div>
+    <div class="scene plan"><svg viewBox="0 0 900 600" aria-label="Floor plan of a small flat" role="img">
+<g fill="none" stroke="#000" stroke-width="10"><path d="M40 40H860V560H520M430 560H40V40M500 40V210M500 300V350H860M500 350V400M500 490V560M40 350H120M210 350H330V560"/></g>
+<g fill="none" stroke="#000" stroke-width="2"><path d="M430 560A90 90 0 0 1 520 470V560M500 210A90 90 0 0 0 410 300H500M500 400A90 90 0 0 1 590 490H500M120 350A90 90 0 0 0 210 440V350"/>
+<path d="M130 34H380M130 46H380M620 34H790M620 46H790M854 410V510M866 410V510"/>
+<rect x="620" y="70" width="170" height="210" rx="8"/><rect x="632" y="80" width="68" height="44" rx="8"/><rect x="710" y="80" width="68" height="44" rx="8"/><path d="M620 140H790"/>
+<circle cx="150" cy="150" r="48"/><circle cx="150" cy="78" r="16"/><circle cx="150" cy="222" r="16"/><circle cx="78" cy="150" r="16"/><circle cx="222" cy="150" r="16"/>
+<rect x="640" y="495" width="190" height="54"/><circle cx="672" cy="522" r="14"/><circle cx="712" cy="522" r="14"/><rect x="765" y="503" width="50" height="38" rx="6"/>
+<rect x="60" y="460" width="70" height="86" rx="30"/><rect x="180" y="500" width="130" height="46" rx="10"/><path d=""/></g>
+<g font-family="Segoe UI, system-ui, sans-serif" font-size="19" fill="#000" text-anchor="middle"><text x="370" y="120">Living room</text><text x="705" y="322">Bedroom</text><text x="700" y="440">Kitchen</text><text x="215" y="478">Bath</text></g></svg></div>
   </section>
 
-  <section class="keys wrap" id="shortcuts" aria-labelledby="keys-h">
+  <section class="panel panel--wide dark" id="hide" data-lum="0">
+    <div class="say"><h2>Hide what is private</h2><p>Drag over the details nobody else should read. Copies and screenshots hide them too.</p><div class="tools"><button type="button" class="tool" data-key="c"><kbd>C</kbd>Censor</button></div></div>
+    <div class="scene pass" data-lum="250"><div class="pass__main"><div class="route"><div><strong>LIS</strong><span>Lisbon</span></div><svg viewBox="0 0 200 24" aria-hidden="true"><path d="M4 12H190M180 4L192 12L180 20" fill="none" stroke="#000" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><div><strong>OSL</strong><span>Oslo</span></div></div>
+<div class="facts"><div class="f-name"><span>Passenger</span><b>Mara Lind</b></div><div class="f-code"><span>Booking</span><b>K7Q 2ZD</b></div><div class="f-doc"><span>Passport</span><b>LN 004 512</b></div><div class=""><span>Gate</span><b>14</b></div><div class=""><span>Boarding</span><b>07:35</b></div><div class=""><span>Seat</span><b>12A</b></div></div></div>
+<div class="pass__stub"><b>12A</b><span>Gate 14, 07:35</span><div class="bars" aria-hidden="true"><i style="width:3px"></i><i style="width:6px"></i><i style="width:2px"></i><i style="width:4px"></i><i style="width:8px"></i><i style="width:2px"></i><i style="width:3px"></i><i style="width:5px"></i><i style="width:2px"></i><i style="width:7px"></i><i style="width:3px"></i><i style="width:2px"></i><i style="width:6px"></i><i style="width:4px"></i><i style="width:2px"></i><i style="width:3px"></i><i style="width:8px"></i><i style="width:2px"></i><i style="width:4px"></i><i style="width:3px"></i><i style="width:6px"></i><i style="width:2px"></i><i style="width:5px"></i><i style="width:3px"></i><i style="width:2px"></i><i style="width:7px"></i><i style="width:4px"></i><i style="width:2px"></i><i style="width:3px"></i><i style="width:6px"></i></div></div></div>
+  </section>
+
+  <section class="panel panel--wide" id="number">
+    <div class="say"><h2>Show the order</h2><p>Click the ports one after the other. Each click adds the next number.</p><div class="tools"><button type="button" class="tool" data-key="k"><kbd>K</kbd>Sticker</button><button type="button" class="tool" data-key="a"><kbd>A</kbd>Arrow</button></div></div>
+    <div class="scene router" data-lum="40"><svg viewBox="0 0 1200 380" role="img" aria-label="Back of a router: power, reset, internet and four network ports"><path d="M150 70V-20M600 70V-20M1050 70V-20" stroke="#1b1b1b" stroke-width="26"/><rect x="20" y="70" width="1160" height="250" rx="34" fill="#2b2b2b"/><path d="M60 100H1140" stroke="#444" stroke-width="3"/>
+<g font-family="Segoe UI, system-ui, sans-serif" font-size="20" fill="#ddd" text-anchor="middle"><circle cx="120" cy="193" r="38" fill="#000" stroke="#777" stroke-width="3"/><circle cx="120" cy="193" r="9" fill="#999"/><text x="120" y="272">Power</text><circle cx="245" cy="193" r="9" fill="#000" stroke="#777" stroke-width="3"/><text x="245" y="272">Reset</text>
+<rect x="330" y="166" width="64" height="54" rx="8" fill="#000" stroke="#777" stroke-width="3"/><path d="M362 176V193" stroke="#ddd" stroke-width="5" stroke-linecap="round"/><text x="362" y="272">On, off</text><g><rect x="480" y="150" width="90" height="86" rx="8" fill="#000" stroke="#777" stroke-width="3"/><path d="M496 150V136H554V150" fill="none" stroke="#777" stroke-width="3"/><path d="M498 168V188M510 168V188M522 168V188M534 168V188M546 168V188" stroke="#c9a94a" stroke-width="4"/><text x="525.0" y="272">Internet</text></g><g><rect x="680" y="150" width="90" height="86" rx="8" fill="#000" stroke="#777" stroke-width="3"/><path d="M696 150V136H754V150" fill="none" stroke="#777" stroke-width="3"/><path d="M698 168V188M710 168V188M722 168V188M734 168V188M746 168V188" stroke="#c9a94a" stroke-width="4"/><text x="725.0" y="272">1</text></g><g><rect x="800" y="150" width="90" height="86" rx="8" fill="#000" stroke="#777" stroke-width="3"/><path d="M816 150V136H874V150" fill="none" stroke="#777" stroke-width="3"/><path d="M818 168V188M830 168V188M842 168V188M854 168V188M866 168V188" stroke="#c9a94a" stroke-width="4"/><text x="845.0" y="272">2</text></g><g><rect x="920" y="150" width="90" height="86" rx="8" fill="#000" stroke="#777" stroke-width="3"/><path d="M936 150V136H994V150" fill="none" stroke="#777" stroke-width="3"/><path d="M938 168V188M950 168V188M962 168V188M974 168V188M986 168V188" stroke="#c9a94a" stroke-width="4"/><text x="965.0" y="272">3</text></g><g><rect x="1040" y="150" width="90" height="86" rx="8" fill="#000" stroke="#777" stroke-width="3"/><path d="M1056 150V136H1114V150" fill="none" stroke="#777" stroke-width="3"/><path d="M1058 168V188M1070 168V188M1082 168V188M1094 168V188M1106 168V188" stroke="#c9a94a" stroke-width="4"/><text x="1085.0" y="272">4</text></g></g></svg></div>
+  </section>
+
+  <section class="panel panel--wide dark" id="snip" data-lum="0">
+    <div class="say"><h2>Snip it, paste it</h2><p>Drag around the forecast. The picture goes to your clipboard, ready for the chat.</p><div class="tools"><button type="button" class="tool" data-key="s"><kbd>S</kbd>Screenshot</button></div></div>
+    <div class="scene split"><div class="weather"><h3>Hut, 1,840 m</h3><div class="days"><div class="day"><span>Wed</span><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="#000" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 30A8 8 0 0 1 14 14A11 11 0 0 1 35 12A9 9 0 0 1 34 30ZM16 37L14 42M25 37L23 42M34 37L32 42"/></g></svg><b>6°</b><small>9 mm</small></div><div class="day"><span>Thu</span><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="#000" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 30A8 8 0 0 1 14 14A11 11 0 0 1 35 12A9 9 0 0 1 34 30ZM16 37L14 42M25 37L23 42M34 37L32 42"/></g></svg><b>7°</b><small>5 mm</small></div><div class="day"><span>Fri</span><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="#000" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 36A8 8 0 0 1 14 20A11 11 0 0 1 35 18A9 9 0 0 1 34 36Z"/></g></svg><b>9°</b><small>1 mm</small></div><div class="day day--sat"><span>Sat</span><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="#000" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="8"/><path d="M24 5V9M24 39V43M5 24H9M39 24H43M10.5 10.5L13.4 13.4M34.6 34.6L37.5 37.5M37.5 10.5L34.6 13.4M13.4 34.6L10.5 37.5"/></g></svg><b>14°</b><small>0 mm</small></div><div class="day"><span>Sun</span><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="#000" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 36A8 8 0 0 1 14 20A11 11 0 0 1 35 18A9 9 0 0 1 34 36Z"/></g></svg><b>11°</b><small>0 mm</small></div></div></div>
+<div class="chat" data-ink-free><h3>Hut trip</h3><div class="log" aria-live="polite"><p>Which day looks dry?</p></div><div class="box">Ctrl+V to paste</div></div></div>
+  </section>
+
+  <section class="panel panel--wide" id="pause">
+    <div class="say"><h2>Stop the moment</h2><p>The match freezes and you draw the next pass. Press it again to play on.</p><div class="tools"><button type="button" class="tool" data-key="f"><kbd>F</kbd>Static background</button><button type="button" class="tool" data-key="a"><kbd>A</kbd>Arrow</button></div></div>
+    <div class="scene pitch" data-lum="110"><canvas role="img" aria-label="Football match seen from above"></canvas></div>
+  </section>
+
+  <section class="panel panel--flip" id="under">
+    <div class="say"><h2>Keep working below</h2><p>Your notes stay put while you tick the list. Clicks go to the page again.</p><div class="tools"><button type="button" class="tool" data-key="i"><kbd>I</kbd>Use the apps below</button></div></div>
+    <div class="scene list"><h3>Packing for the hut <span class="count">3 of 8</span></h3><ul><li><button type="button" class="below" role="checkbox" aria-checked="false"><i></i>Passport</button></li><li><button type="button" class="below" role="checkbox" aria-checked="true"><i></i>Head torch</button></li><li><button type="button" class="below" role="checkbox" aria-checked="true"><i></i>Rain jacket</button></li><li><button type="button" class="below" role="checkbox" aria-checked="false"><i></i>Two pairs of socks</button></li><li><button type="button" class="below" role="checkbox" aria-checked="true"><i></i>Water bottle</button></li><li><button type="button" class="below" role="checkbox" aria-checked="false"><i></i>Plasters</button></li><li><button type="button" class="below" role="checkbox" aria-checked="false"><i></i>Map</button></li><li><button type="button" class="below" role="checkbox" aria-checked="false"><i></i>Phone charger</button></li></ul></div>
+  </section>
+  <section class="panel panel--looks" id="look">
+    <div class="say"><h2>Make it yours</h2><p>Pick a color. The bar at the top wears it at once.</p><div class="tools"><button type="button" class="tool" data-key="v"><kbd>V</kbd>Vertical bar</button><button type="button" class="tool" data-settings>All settings</button></div></div>
+    <div class="looks"><button type="button" data-look="t0" style="background:#1c1d23;color:#fff"><span>Glass Black</span></button><button type="button" data-look="t1" style="background:#fafafc;color:#000"><span>Frost White</span></button><button type="button" data-look="312e81" style="background:#312e81;color:#fff"><span>Indigo</span></button><button type="button" data-look="0f766e" style="background:#0f766e;color:#fff"><span>Teal</span></button><button type="button" data-look="6b21a8" style="background:#6b21a8;color:#fff"><span>Purple</span></button><button type="button" data-look="9f1239" style="background:#9f1239;color:#fff"><span>Red</span></button><button type="button" data-look="111827" style="background:#111827;color:#fff"><span>Night</span></button><button type="button" data-look="475569" style="background:#475569;color:#fff"><span>Slate</span></button><button type="button" data-look="f5ecd7" style="background:#f5ecd7;color:#000"><span>Cream</span></button><button type="button" data-look="cfe8fc" style="background:#cfe8fc;color:#000"><span>Ice</span></button></div>
+  </section>
+
+  <section class="keys" id="shortcuts" aria-labelledby="keys-h">
     <div class="keys__head">
       <h2 id="keys-h">Every tool has a key</h2>
       <div class="readout" aria-live="polite">
@@ -72,34 +97,28 @@
     <div class="board" role="group" aria-label="Keyboard"></div>
   </section>
 
-  <section class="ask wrap" id="questions" aria-labelledby="ask-h">
-    <h2 id="ask-h">Before you download</h2>
-    <dl>
-      <div><dt>Windows shows a warning. Why?</dt><dd>The file is new and has no paid signature. Click <b>More info</b>, then <b>Run anyway</b>.</dd></div>
-      <div><dt>Does anything leave my computer?</dt><dd>No. Drawings and screenshots stay with you. Once a day InkPop asks GitHub for a newer version. You can turn that off.</dd></div>
-      <div><dt>What does it install?</dt><dd>Nothing. It is one file that waits in the tray. To remove it, untick <b>Start with Windows</b>, choose <b>Exit</b> and delete the file.</dd></div>
-      <div><dt>Can I use the app under my drawing?</dt><dd>Yes. Press <b>I</b>: the drawing stays, clicks and scrolling go to the app below.</dd></div>
-      <div><dt>Another app uses Win+Shift+D.</dt><dd>Open Settings, click the shortcut box and press the keys you want.</dd></div>
-      <div><dt>Which languages does it speak?</dt><dd>Twelve, chosen from your Windows language. You can try them in the demo: <b>More</b>, then <b>Settings</b>.</dd></div>
-    </dl>
-  </section>
-
-  <section class="end">
-    <div class="wrap">
-      <svg class="mark" viewBox="0 0 256 256" aria-hidden="true"><g transform="translate(-6 0)" fill="none" stroke="#fff" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M216 92 V84 A44 44 0 0 0 172 40 H84 A44 44 0 0 0 40 84 V172 A44 44 0 0 0 84 216 H172 A44 44 0 0 0 216 172 V156"/><path pathLength="1" d="M78 184 C86 130 128 70 182 84 C210 92 206 162 162 162 C120 162 128 124 178 124 H236"/></g></svg>
-      <div>
-        <h2>One shortcut, then back to work</h2>
-        <a class="btn btn--light" href="https://github.com/Scaruppato/inkpop/releases/latest/download/InkPop.exe">Download for Windows</a>
-      </div>
+  <section class="end" data-lum="0">
+    <svg class="end__logo" viewBox="0 0 994 256" role="img" aria-label="InkPop"><g transform="translate(0 0) scale(1)"><g transform="translate(-6 0)"><path pathLength="1" class="frame" d="M216 92 V84 A44 44 0 0 0 172 40 H84 A44 44 0 0 0 40 84 V172 A44 44 0 0 0 84 216 H172 A44 44 0 0 0 216 172 V156" fill="none" stroke="#fff" stroke-width="20" stroke-linecap="round"/><path pathLength="1" class="ink" d="M78 184 C86 130 128 70 182 84 C210 92 206 162 162 162 C120 162 128 124 178 124 H236" fill="none" stroke="#fff" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/></g></g><g transform="translate(310.0 176) scale(1)"><path d="M0 0 V-100 M50 -100 V0 M50 -62 A38 38 0 0 1 126 -62 V0 M174 -150 V0 M236 -100 L178 -42 M198 -60 L240 0 M290 -100 V52 M290 -50 A50 50 0 1 1 390 -50 A50 50 0 1 1 290 -50 M478 -102 A52 52 0 1 1 478 2 A52 52 0 1 1 478 -102 M566 -100 V52 M566 -50 A50 50 0 1 1 666 -50 A50 50 0 1 1 566 -50" fill="none" stroke="#fff" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/><circle cx="0" cy="-136" r="15.0" fill="#fff"/></g></svg>
+    <div class="end__row">
+      <a class="btn btn--light btn--huge" href="https://github.com/Scarrupato/inkpop/releases/latest/download/InkPop.exe"><svg class="win" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2h9.4v9.4H2zM12.6 2H22v9.4h-9.4zM2 12.6h9.4V22H2zM12.6 12.6H22V22h-9.4z"/></svg><span>Download for Windows</span></a>
+      <p>One file, nothing to install. If Windows shows a warning, click <b>More info</b>, then <b>Run anyway</b>: the file is new and has no paid signature.</p>
     </div>
-    <footer class="wrap">
+    <footer>
       <span>InkPop 1.0</span>
-      <a href="https://github.com/Scaruppato/inkpop">Source code</a>
-      <a href="https://github.com/Scaruppato/inkpop/releases">Releases</a>
-      <a href="https://github.com/Scaruppato/inkpop/blob/main/LICENSE">MIT license</a>
-      <a href="https://github.com/Scaruppato/inkpop/blob/main/THIRD-PARTY-NOTICES.txt">Notices</a>
+      <a href="https://github.com/Scarrupato/inkpop">Source code</a>
+      <a href="https://github.com/Scarrupato/inkpop/releases">Releases</a>
+      <a href="https://github.com/Scarrupato/inkpop/blob/main/LICENSE">MIT license</a>
+      <a href="https://github.com/Scarrupato/inkpop/blob/main/THIRD-PARTY-NOTICES.txt">Notices</a>
     </footer>
   </section>
 </main>
+
+<div class="veil" data-ink></div>
+<canvas class="ink-sheet" data-ink aria-hidden="true"></canvas>
+<div class="ink-glass" data-ink aria-hidden="true"></div>
+<canvas class="ink-ui" data-ink role="img" aria-label="InkPop toolbar. Every tool has a key, listed under Every tool has a key."></canvas>
+<textarea class="ink-type" data-ink aria-label="Text to write on the page" tabindex="-1" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+<input class="ink-color" data-ink type="color" tabindex="-1" aria-hidden="true">
+<button type="button" class="ink-tray" data-ink aria-label="Open InkPop" hidden><img src="favicon.svg" alt="" width="28" height="28">Open InkPop</button>
 </body>
 </html>

@@ -13,8 +13,8 @@ export class SettingsWindow {
   get field() { const { th } = this; return blend(th.bar, th.fg, 0.07); }
   sr(x, y, w, h) { const r = R(this.s(x), this.s(y), this.s(w), this.s(h)); return this.lang.rtl ? R(this.s(W96) - r.x - r.w, r.y, r.w, r.h) : r; }
 
-  open(below) {
-    this.below = below; this.d = { ...this.st }; this.isOpen = true;
+  open() {
+    this.d = { ...this.st }; this.isOpen = true;
     this.hover = null; this.focus = null; this.combo = false; this.scroll = 0; this.drag = null; this.hotkey = this.st.hotkey; this.hint = this.lang.t('sShortcutHint');
     this.langIdx = this.lang.listIndex(this.st.lang);
     this.place();
@@ -22,7 +22,7 @@ export class SettingsWindow {
   place() {
     const a = this.stage.workArea(), sc = this.stage.scale();
     this.k = Math.min(sc, (a.w - 12 * sc) / W96, (a.h - 12 * sc) / (H96 + BAR96));
-    this.layout(); this.x = T((a.w - this.s(W96)) / 2); this.y = T((a.h - this.h - this.s(BAR96)) / 2); this.backdrop = null; this.stage.wake();
+    this.layout(); this.x = T((a.w - this.s(W96)) / 2); this.y = T((a.h - this.h - this.s(BAR96)) / 2); this.stage.wake();
   }
   close() { this.isOpen = false; this.stage.closedSettings(); }
   save() {
@@ -77,7 +77,7 @@ export class SettingsWindow {
 
   render(c) {
     const { th, w, h } = this, bar = this.s(BAR96), dark = lum(th.bar) < 140, win = R(this.x, this.y, w, h + bar);
-    if (!this.backdrop) this.backdrop = gx.blurred(this.below, R(this.x, this.y + bar, w, h), this.s(40), this.stage.full());
+    const body = R(this.x, this.y + bar, w, h), glass = this.stage.glassAt(win, this.s(8));
     const g = new G(c, 0), rad = this.s(8);
     c.save();
     c.shadowColor = 'rgba(0,0,0,.35)'; c.shadowBlur = this.s(32); c.shadowOffsetY = this.s(12); g.fill(alpha(255, th.bar), roundR(win, rad)); c.shadowColor = 'transparent';
@@ -90,7 +90,7 @@ export class SettingsWindow {
     const xx = this.closeR.x + this.closeR.w / 2, xy = win.y + bar / 2, q = this.s(5), xc = this.hover === 'x' ? WHITE : th.fg;
     g.lines(xc, Math.max(1, this.k), [[xx - q, xy - q], [xx + q, xy + q]], {}); g.lines(xc, Math.max(1, this.k), [[xx + q, xy - q], [xx - q, xy + q]], {});
     // glass
-    if (this.backdrop) { c.save(); c.beginPath(); c.rect(win.x, win.y + bar, w, h); c.clip(); gx.paintBlur(c, this.backdrop); c.restore(); g.fillRect(alpha(gx.tintFor(th.bar, this.backdrop.behind, true), th.bar), R(win.x, win.y + bar, w, h)); }
+    c.clearRect(body.x, body.y, body.w, body.h); g.fillRect(alpha(gx.tintFor(th.bar, glass.behind, true), th.bar), body);
     c.translate(this.x, this.y + bar);
     const line = dark ? alpha(34, WHITE) : alpha(26, BLACK), mix = (t) => blend(th.bar, th.fg, t);
     gx.lockup(c, this.logo.x, this.logo.y, this.logo.h, lum(th.bar) > 140 ? BLACK : WHITE);
@@ -150,7 +150,7 @@ export class SettingsWindow {
   }
   move(e) {
     if (this.drag) {
-      this.x = this.drag.x + e.x - this.drag.e.x; this.y = Math.max(0, this.drag.y + e.y - this.drag.e.y); this.backdrop = null; this.stage.wake(); return;
+      this.x = this.drag.x + e.x - this.drag.e.x; this.y = Math.max(0, this.drag.y + e.y - this.drag.e.y); this.stage.wake(); return;
     }
     if (this.combo) { const { r, row } = this.listRect(); this.listHot = inside(r, e.x, e.y) ? clamp(T((e.y - r.y - 1) / row), 0, 9) + this.scroll : this.listHot; this.stage.cursor('default'); this.stage.wake(); return; }
     const h = this.hit(e); if (h !== this.hover) { this.hover = h; this.stage.wake(); }

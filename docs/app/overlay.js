@@ -40,7 +40,7 @@ export class Overlay {
   resize(w, h, scale) {
     const old = this.scale;
     this.w = w; this.h = h; this.scale = scale; this.mr = this.full;
-    const c = gx.newCanvas(w, h);
+    const c = this.stage.sheet; c.width = w; c.height = h; // shown by the page, under the bar
     this.canvas = c; this.cx = c.getContext('2d');
     if (this.shapes && old && old !== scale) this.shapes.length = 0;
     this.fonts();
@@ -93,8 +93,6 @@ export class Overlay {
       }
       if (this.live && this.stage.deskVersion() !== this.seen && now - (this.seenAt || 0) > 140) {
         this.seen = this.stage.deskVersion(); this.seenAt = now;
-        // reading the screen back for the glass is slow: often only while the map itself moves, never during a stroke
-        if (!this.cur && !this.dragging && now - (this.glassAt || 0) > (this.stage.deskMoving() ? 130 : 700)) { this.glassAt = now; this.glass.clear(); this.need = true; }
         if (this.shapes.some((s) => s.tool === 'censor' && !s.solid)) { this.rebuild(); this.need = true; }
       }
     }
@@ -111,7 +109,7 @@ export class Overlay {
   rebuild() {
     const c = this.cx;
     c.clearRect(0, 0, this.w, this.h);
-    if (this.board) { c.fillStyle = '#fff'; c.fillRect(0, 0, this.w, this.h); } else if (!this.live) c.drawImage(this.shot, 0, 0);
+    if (this.board) { c.fillStyle = '#fff'; c.fillRect(0, 0, this.w, this.h); } else if (this.shot) c.drawImage(this.shot, 0, 0);
     for (const s of this.shapes) this.drawShape(new G(c), s, this.pixelate(s));
     this.glass?.clear();
   }
@@ -137,7 +135,14 @@ export class Overlay {
     this.cleared = this.shapes; this.shapes = []; this.redoList = []; this.rebuild();
     this.showFlash(this.lang.f('cleared', 'Ctrl+Z'));
   }
-  sources() { return this.live && !this.board ? [this.stage.desk, this.canvas] : [this.canvas]; }
+  sources() { return this.board || this.shot ? [this.canvas] : [this.stage.desk, this.canvas]; }
+  /** the page scrolled: drawings go with it */
+  shift(dx, dy, more = []) {
+    const pts = new Set();
+    for (const s of [...this.shapes, ...this.redoList, ...(this.cleared || []), ...more, this.cur, this.textShape]) if (s) for (const p of [s.a, s.b, ...s.pts]) if (p) pts.add(p);
+    for (const p of pts) { p.x += dx; p.y += dy; }
+    if (pts.size) { this.rebuild(); this.dirty(); }
+  }
   composite(rr) {
     const out = gx.newCanvas(rr.w, rr.h), c = out.getContext('2d');
     for (const src of this.sources()) c.drawImage(src, -rr.x, -rr.y);
@@ -237,7 +242,6 @@ export class Overlay {
   }
   renderOverlay(c) {
     const g = new G(c);
-    c.drawImage(this.canvas, 0, 0);
     if (this.cur) {
       this.drawShape(g, this.cur, this.pixelate(this.cur));
       if (this.cur.tool === 'censor') { const r = this.censorRect(this.cur); g.rect(alpha(160, BLACK), 1, r); g.rect(alpha(230, WHITE), 1, r, { dash: true }); }
@@ -261,7 +265,7 @@ export class Overlay {
       if (this.interact && !this.hit && !this.pop) {
         // click-through and the mouse is on the apps: the bar steps back
         const a = this.barArea(), k = gx.newCanvas(a.w, a.h), kc = k.getContext('2d');
-        kc.translate(-a.x, -a.y); this.drawBarLayer(new G(kc)); c.globalAlpha = 0.45; c.drawImage(k, a.x, a.y); c.globalAlpha = 1;
+        kc.translate(-a.x, -a.y); this.stage.glassAlpha = 0.45; this.drawBarLayer(new G(kc)); this.stage.glassAlpha = 1; c.globalAlpha = 0.45; c.drawImage(k, a.x, a.y); c.globalAlpha = 1;
       } else this.drawBarLayer(g);
       if (this.keysSheet) this.drawKeys(g);
       this.drawTour(g);
@@ -357,12 +361,7 @@ export class Overlay {
   }
   glassPanel(g, r, rad) {
     if (r.w < 1 || r.h < 1) return;
-    const key = `${r.x},${r.y},${r.w},${r.h}`;
-    if (!this.glass.has(key)) {
-      if (this.glass.size > 12) this.glass.clear();
-      this.glass.set(key, gx.blurred(this.sources(), r, this.s(40), this.full));
-    }
-    gx.glass(g, r, rad, this.glass.get(key), this.th.bar);
+    gx.glass(g, r, rad, this.stage.glassAt(r, rad), this.th.bar);
   }
 
   // ---------------------------------------------------------- toolbar drawing
@@ -640,7 +639,7 @@ export class Overlay {
     this.closePop(); this.snip = null; this.keysSheet = false; this.visible = true; if (this.collapsed) this.setCollapsed(false);
     this.tour = 0; this.tourHover = -1; this.dirty();
   }
-  skipTour() { this.tour = ASK; this.tourHover = -1; this.dirty(); }
+  skipTour() { if (this.stage.web) { this.endTour(); return; } this.tour = ASK; this.tourHover = -1; this.dirty(); }
   answerStartup(yes) { this.st.startup = yes; if (yes) this.endTour(); else { this.tour = NOTE; this.tourHover = -1; this.dirty(); } }
   tourStep(d) {
     if (this.tour === ASK) { if (d > 0) this.answerStartup(true); return; }
@@ -648,21 +647,21 @@ export class Overlay {
     const n = this.tour + d; if (n < 0) return;
     if (n >= TOUR.length) this.endTour(); else { this.tour = n; this.tourHover = -1; this.dirty(); }
   }
-  endTour() { this.tour = null; this.dirty(); }
-  tourText(i) { return i === ASK ? this.lang.f('tourAsk', this.hotkey) : i === NOTE ? this.t('tourLater') : this.lang.f(TOUR[i][0], this.hotkey); }
+  endTour() { this.tour = null; this.dirty(); this.stage.changed('tour'); }
+  tourText(i) { return this.stage.captions?.[i] ?? (i === ASK ? this.lang.f('tourAsk', this.hotkey) : i === NOTE ? this.t('tourLater') : this.lang.f(TOUR[i][0], this.hotkey)); }
   tourLayout() {
     const i = this.tour; if (i === null) return null;
     const { mr, bar: b } = this, pad = this.s(18), bh = this.s(34), gap = this.s(16), m = this.s(8);
-    const w = Math.min(this.s(360), this.vertical ? mr.w - b.w - gap - 2 * m : mr.w - 2 * m);
+    const w = Math.min(this.s(360), this.vertical ? mr.w - b.w - gap - 2 * m - this.s(20) : mr.w - 2 * m);
     const lines = wrap(this.tourText(i), this.tourFont, w - 2 * pad), th = Math.ceil(lines.length * this.tourFont.px * 1.25 + this.tourFont.px * 0.125);
-    const h = pad + th + this.s(16) + (i === 0 ? this.s(46) : 0) + bh + pad;
+    const h = pad + th + this.s(16) + (i === 0 && !this.stage.web ? this.s(46) : 0) + bh + pad;
     const hs = i < TOUR.length ? this.btns.filter((x) => TOUR[i][1].includes(x.kind)).map((x) => x.r) : [], hl = hs.length ? hs.reduce(union) : null;
     const a = hl || b;
     const card = this.vertical ? R(b.x + T(b.w / 2) < mr.x + T(mr.w / 2) ? right(b) + gap : b.x - gap - w, clamp(a.y + T(a.h / 2) - T(h / 2), mr.y + m, Math.max(bottom(mr) - h - m, mr.y + m)), w, h)
       : R(clamp(a.x + T(a.w / 2) - T(w / 2), mr.x + m, Math.max(right(mr) - w - m, mr.x + m)), b.y + T(b.h / 2) < mr.y + T(mr.h / 2) ? bottom(b) + gap : b.y - gap - h, w, h);
     const nw = this.s(i + 1 === TOUR.length ? 150 : 96), next = R(right(card) - pad - nw, bottom(card) - pad - bh, nw, bh), skip = R(next.x - this.s(8) - this.s(84), next.y, this.s(84), bh);
     const tr = R(card.x + pad, card.y + pad, w - 2 * pad, th + 2);
-    const row = i === 0 ? R(card.x + pad - this.s(6), bottom(tr) + this.s(10), w - 2 * pad + this.s(12), this.s(38)) : null;
+    const row = i === 0 && !this.stage.web ? R(card.x + pad - this.s(6), bottom(tr) + this.s(10), w - 2 * pad + this.s(12), this.s(38)) : null;
     return { card, tr, lines, next, skip, row, hl: hl && inflate(hl, this.s(4)) };
   }
   drawTour(g) {
@@ -697,7 +696,7 @@ export class Overlay {
     this.closePop();
     const c = this.btns.find((b) => b.kind === 'collapse').l, ps = this.pillSize, b = this.bar, cx = c.x + T(c.w / 2), cy = c.y + T(c.h / 2);
     const [l, t] = on ? [b.x + cx - T(ps / 2), b.y + cy - T(ps / 2)] : [b.x + T(ps / 2) - cx, b.y + T(ps / 2) - cy];
-    this.collapsed = on; this.hover = -1; this.hoverGrip = false; this.hoverPill = on; this.placeBar(l, t); this.dirty();
+    this.collapsed = on; this.hover = -1; this.hoverGrip = false; this.hoverPill = on && !this.stage.touch; this.placeBar(l, t); this.dirty();
   }
   openSettings() { this.commitText(); this.hover = -1; this.dirty(); this.stage.openSettings(); }
   afterSettings() {
@@ -752,20 +751,19 @@ export class Overlay {
     }
     const out = gx.newCanvas(w, h), c = out.getContext('2d'), g = new G(c), card = R(sh, sh, cw, ch), rad = s(16);
     for (let i = 4; i; i--) { const e = s(i * 3); g.fill(alpha(14, BLACK), roundR(offset(inflate(card, e), 0, s(4)), rad + e)); }
-    const bg = gx.blurred(this.open ? this.sources() : [this.stage.desk], offset(card, x, y), s(40), this.full);
-    if (bg) bg.area = offset(bg.area, -x, -y);
-    gx.glass(g, card, rad, bg, th.bar);
+    const bg = { css: true, behind: this.stage.behind(offset(card, x, y)) }; gx.glass(g, card, rad, bg, th.bar);
     let cx = card.x + pad; const tr = R(cx, card.y + T((ch - ih) / 2), iw, ih), clip = roundR(tr, s(8));
     c.save(); c.clip(clip); c.imageSmoothingQuality = 'high'; c.drawImage(img, tr.x, tr.y, iw, ih); c.restore(); g.stroke(alpha(70, th.fg), 1, clip); cx += iw + s(16);
     const iy = card.y + T((ch - ic) / 2), q = ic / 24, lw = gx.strokeFor(ic) * q;
     g.ring(th.fg, lw, cx + 2.5 * q, iy + 2.5 * q, 19 * q); g.lines(th.fg, lw, [[cx + 7.5 * q, iy + 12.3 * q], [cx + 10.6 * q, iy + 15.4 * q], [cx + 16.5 * q, iy + 9 * q]]); cx += ic + s(12);
     const ty = card.y + T((ch - textH) / 2); text(g, title, ft, th.fg, cx, ty); if (sub) text(g, sub, fs, alpha(190, th.fg), cx, ty + tmh);
     const anim = this.stage.animations();
-    this.toast = { img: out, x, y, start: performance.now(), slide: anim ? s(14) : 0, anim }; this.dirty();
+    this.toast = { img: out, card, rad, x, y, start: performance.now(), slide: anim ? s(14) : 0, anim }; this.dirty();
   }
   drawToast(c) {
-    const { img, x, y, start, slide, anim } = this.toast, el = performance.now() - start, rise = (1 - Math.min(1, el / 160)) ** 2;
-    c.globalAlpha = !anim ? 1 : el < 160 ? el / 160 : el < 1860 ? 1 : clamp(1 - (el - 1860) / 110, 0, 1); c.drawImage(img, x, y + T(slide * rise)); c.globalAlpha = 1;
+    const { img, x, y, start, slide, anim, card, rad } = this.toast, el = performance.now() - start, rise = (1 - Math.min(1, el / 160)) ** 2;
+    c.globalAlpha = !anim ? 1 : el < 160 ? el / 160 : el < 1860 ? 1 : clamp(1 - (el - 1860) / 110, 0, 1); const a = c.globalAlpha, r = offset(card, x, y + T(slide * rise)); this.stage.glassAlpha = a; this.stage.glassAt(r, rad); this.stage.glassAlpha = 1;
+    c.save(); c.clip(roundR(r, rad)); c.globalAlpha = 1; c.clearRect(r.x, r.y, r.w, r.h); c.restore(); c.drawImage(img, x, y + T(slide * rise)); c.globalAlpha = 1;
   }
 
   // ---------------------------------------------------------- input
