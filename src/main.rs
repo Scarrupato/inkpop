@@ -227,6 +227,18 @@ fn main() {
         }
         return;
     }
+    if args.len() >= 6 && args[1] == "--render-ui" {
+        // test aid: the toolbar, tips, panels, tutorial and drawings in every state (see overlay::render_ui)
+        gdip::startup();
+        let mut s = Settings::load();
+        s.theme = 0; s.custom = 0xFF0F766E; s.censor_solid = false; s.bar_fx = 0.5; s.bar_fy = 0.0; s.bar_vertical = false;
+        s.lang = args.get(6).cloned().unwrap_or_else(|| "en".into());
+        lang::set(&s.lang);
+        unsafe { SETTINGS = Box::into_raw(Box::new(s)); }
+        let n = |i: usize| args[i].parse::<f32>().unwrap_or(1.0);
+        overlay::render_ui(std::path::Path::new(&args[2]), n(3) as i32, n(4) as i32, n(5));
+        return;
+    }
     if args.len() >= 3 && args[1] == "--render-stickers" {
         // test aid: all stickers, small and large, on a light and a dark background
         gdip::startup();

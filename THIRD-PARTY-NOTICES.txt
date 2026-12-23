@@ -4,7 +4,7 @@ InkPop - third-party notices
 InkPop includes the following third-party software. Their licenses are reproduced below.
 
 
-1. Quicksand (font, bundled: Quicksand-Medium.ttf, Quicksand-Bold.ttf, unmodified)
+1. Quicksand (font, bundled: Quicksand-Medium.ttf, Quicksand-Bold.ttf; website: Quicksand-Variable.ttf; unmodified)
    https://github.com/andrew-paglinawan/QuicksandFamily
    License: SIL Open Font License 1.1
 

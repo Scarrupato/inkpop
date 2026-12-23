@@ -275,12 +275,34 @@ fn register_class() -> Vec<u16> {
     cls
 }
 
+/// an overlay not shown yet
+fn make(vs: R, shot: Option<Pixels>, live: bool, screen_rects: Vec<R>, monitor_rect: R, scale: f32) -> Box<Overlay> {
+    let canvas = Bitmap::new(vs.w, vs.h, FMT_PARGB32);
+    let fam = FontFamily::new(lang::ui_font());
+    let tip_font = Font::new(&FontFamily::new(lang::brand_font()), s_round(13.0 * scale) as f32, STYLE_REGULAR, UNIT_PIXEL);
+    let ui_bold_family = FontFamily::new(lang::brand_font_bold());
+    Box::new(Overlay {
+        hwnd: null_mut(), vs, shot, canvas, back: Surface::new(vs.w, vs.h),
+        shapes: Vec::new(), redo: Vec::new(), cleared: None, cur: None, text_shape: None, last_cur_bounds: R::default(),
+        whiteboard: false, toolbar_visible: true, live,
+        th: Theme::current(), scale, monitor_rect, bar_rect: R::default(), screen_rects,
+        btns: Vec::new(), sep_l: Vec::new(), bar_w: 0, bar_h: 0, grip_w: 0,
+        hover: -1, hover_grip: false, hover_pill: false, dragging_bar: false, drag_off: Point::default(),
+        pill_down: None, pill_dragging: false, snip: None, flash: None,
+        pulse_start: Instant::now(), pulse: 1.0, tip_font, text_family: fam, ui_bold_family, fmt: generic_default_format(),
+        cursor: unsafe { LoadCursorW(null_mut(), IDC_CROSS) }, tracking: false, dirty: Vec::new(), flush_pending: false,
+        layered_shown: false, vertical: crate::settings().bar_vertical, pill_size: 0,
+        interact: false, hit_enabled: true, shutter: None,
+        pop: None, pop_hover: -1, keys_sheet: false, ghost: None, slide: None, show_hint: false, mouse: None, layers: Vec::new(), glass_cache: std::cell::RefCell::new(Vec::new()), ticks: 0,
+        tour: None, tour_hover: -1, tour_font: Font::new(&FontFamily::new(lang::brand_font()), s_round(14.0 * scale) as f32, STYLE_REGULAR, UNIT_PIXEL),
+    })
+}
+
 pub fn open(snip: bool) {
     if is_open() { return; }
     let vs = virtual_screen();
     let live = crate::settings().live;
     let shot = if live { None } else { Some(Pixels::new(grab_screen(vs), vs.w, vs.h)) };
-    let canvas = Bitmap::new(vs.w, vs.h, FMT_PARGB32);
 
     let mut mons: Vec<R> = Vec::new();
     unsafe { EnumDisplayMonitors(null_mut(), null_mut(), Some(enum_mon), &mut mons as *mut _ as LPARAM); }
@@ -301,24 +323,7 @@ pub fn open(snip: bool) {
         if GetDpiForMonitor(hm, MDT_EFFECTIVE_DPI, &mut dx, &mut dy) == 0 { scale = dx as f32 / 96.0; }
     }
 
-    let fam = FontFamily::new(lang::ui_font());
-    let tip_font = Font::new(&FontFamily::new(lang::brand_font()), s_round(13.0 * scale) as f32, STYLE_REGULAR, UNIT_PIXEL);
-    let ui_bold_family = FontFamily::new(lang::brand_font_bold());
-    let mut o = Box::new(Overlay {
-        hwnd: null_mut(), vs, shot, canvas, back: Surface::new(vs.w, vs.h),
-        shapes: Vec::new(), redo: Vec::new(), cleared: None, cur: None, text_shape: None, last_cur_bounds: R::default(),
-        whiteboard: false, toolbar_visible: true, live,
-        th: Theme::current(), scale, monitor_rect, bar_rect: R::default(), screen_rects,
-        btns: Vec::new(), sep_l: Vec::new(), bar_w: 0, bar_h: 0, grip_w: 0,
-        hover: -1, hover_grip: false, hover_pill: false, dragging_bar: false, drag_off: Point::default(),
-        pill_down: None, pill_dragging: false, snip: None, flash: None,
-        pulse_start: Instant::now(), pulse: 1.0, tip_font, text_family: fam, ui_bold_family, fmt: generic_default_format(),
-        cursor: unsafe { LoadCursorW(null_mut(), IDC_CROSS) }, tracking: false, dirty: Vec::new(), flush_pending: false,
-        layered_shown: false, vertical: crate::settings().bar_vertical, pill_size: 0,
-        interact: false, hit_enabled: true, shutter: None,
-        pop: None, pop_hover: -1, keys_sheet: false, ghost: None, slide: None, show_hint: false, mouse: None, layers: Vec::new(), glass_cache: std::cell::RefCell::new(Vec::new()), ticks: 0,
-        tour: None, tour_hover: -1, tour_font: Font::new(&FontFamily::new(lang::brand_font()), s_round(14.0 * scale) as f32, STYLE_REGULAR, UNIT_PIXEL),
-    });
+    let mut o = make(vs, shot, live, screen_rects, monitor_rect, scale);
     {
         // the hint under the bar only for the first openings
         let st = crate::settings();
@@ -2648,6 +2653,106 @@ impl Overlay {
         }
         true
     }
+}
+
+/// Test aid: the interface in every state over a given picture, as PNGs, without opening a window
+/// (InkPop.exe --render-ui folder width height scale; folder/bg.raw is the picture, 0xAARRGGBB pixels).
+/// The website demo is compared with these.
+pub fn render_ui(dir: &std::path::Path, w: i32, h: i32, scale: f32) {
+    let Ok(raw) = std::fs::read(dir.join("bg.raw")) else { return };
+    let px: Vec<u32> = raw.chunks_exact(4).map(|c| u32::from_le_bytes([c[0], c[1], c[2], c[3]])).collect();
+    if px.len() != (w * h) as usize { return; }
+    let full = r(0, 0, w, h);
+    let fresh = || {
+        let mut o = make(full, Some(Pixels::new(px.clone(), w, h)), false, vec![full], full, scale);
+        o.pulse = 0.0;
+        o.rebuild_canvas(None);
+        o.layout_toolbar();
+        o
+    };
+    let shoot = |o: &Overlay, name: &str| {
+        o.glass_cache.borrow_mut().clear();
+        o.render(full);
+        let _ = o.back.bmp().clone_area(full, FMT_RGB32).save_png(&dir.join(format!("{name}.png")).display().to_string());
+    };
+    let idx = |o: &Overlay, kind: &str| o.btns.iter().position(|b| b.kind == kind).unwrap_or(0);
+    unsafe { COLLAPSED = false; TOOL = Tool::Arrow; COLOR_IDX = 0; WIDTH = 4.0; STICKER = stickers::CHECK; LAST_SHAPE = Tool::Rect; }
+
+    let mut o = fresh();
+    shoot(&o, "bar");
+    o.pulse = 1.0; shoot(&o, "pulse"); o.pulse = 0.0;
+    o.show_hint = true; shoot(&o, "hint"); o.show_hint = false;
+    for i in 0..o.btns.len() { o.hover = i as i32; shoot(&o, &format!("tip-{i:02}")); }
+    o.hover = -1;
+    o.hover_grip = true; shoot(&o, "tip-grip"); o.hover_grip = false;
+    for (kind, btn, name, hot) in [(PopKind::Style, "style", "pop-style", 2), (PopKind::Shapes, "shapes", "pop-shapes", 1),
+        (PopKind::Stickers, "stickers", "pop-stickers", 7), (PopKind::More, "more", "pop-more", 3)] {
+        let b = idx(&o, btn);
+        o.open_pop(kind, b);
+        o.pop_hover = hot;
+        shoot(&o, name);
+        o.close_pop();
+    }
+    o.open_quick(Point { x: w / 2, y: h / 3 }); o.pop_hover = 4; shoot(&o, "pop-quick"); o.close_pop();
+    o.keys_sheet = true; shoot(&o, "keys"); o.keys_sheet = false;
+    for i in 0..Overlay::TOUR.len() { o.tour = Some(i); shoot(&o, &format!("tour-{i}")); }
+    o.tour = Some(Overlay::ASK); shoot(&o, "tour-ask");
+    o.tour = Some(Overlay::NOTE); shoot(&o, "tour-note");
+    o.tour = None;
+    o.snip = Some(Snip { start: None, pos: Point { x: 10, y: 10 }, close_after: false }); shoot(&o, "snip");
+    o.snip = Some(Snip { start: Some(Point { x: w / 4, y: h / 3 }), pos: Point { x: w / 2, y: h * 2 / 3 }, close_after: false }); shoot(&o, "snip-sel");
+    o.snip = None;
+    o.set_vertical(true); o.place_bar(o.s(14.0), o.s(14.0)); o.hover = 3; shoot(&o, "vertical");
+    o.hover = -1;
+    let b = idx(&o, "more"); o.open_pop(PopKind::More, b); shoot(&o, "vertical-more"); o.close_pop();
+    o.set_vertical(false); o.layout_toolbar();
+    o.ghost = Some((r(o.s(14.0), o.s(40.0), o.bar_h, o.bar_w), true)); o.dragging_bar = true; shoot(&o, "ghost");
+    o.ghost = None; o.dragging_bar = false;
+    o.set_collapsed(true); shoot(&o, "pill"); o.set_collapsed(false);
+
+    // one of each drawing
+    let k = scale;
+    let at = |x: f32, y: f32| Point { x: (x * k) as i32, y: (y * k) as i32 };
+    let mut o = fresh();
+    for (i, tl) in TOOLS.iter().enumerate() {
+        unsafe { COLOR_IDX = i % 8; TOOL = *tl; }
+        let mut sh = Shape::new(*tl, o.cur_color(), o.cur_width());
+        let x = 60.0 + (i % 5) as f32 * 200.0;
+        let y = 150.0 + (i / 5) as f32 * 180.0;
+        sh.a = at(x, y);
+        sh.b = at(x + 140.0, y + 90.0);
+        sh.pts = (0..30).map(|n| at(x + n as f32 * 5.0, y + 40.0 + (n as f32 * 0.4).sin() * 30.0)).collect();
+        if *tl == Tool::Text { sh.text = utf16("Hello Ag 12"); }
+        sh.kind = stickers::NUMBER; sh.num = 3;
+        o.commit(sh);
+    }
+    unsafe { TOOL = Tool::Arrow; COLOR_IDX = 0; }
+    shoot(&o, "shapes");
+    for (theme, name) in [(1, "light"), (2, "custom")] {
+        crate::settings().theme = theme;
+        let mut o = fresh();
+        o.hover = 3; shoot(&o, name);
+        let b = idx(&o, "more"); o.open_pop(PopKind::More, b); shoot(&o, &format!("{name}-more"));
+    }
+    crate::settings().theme = 0;
+
+    // text sizes, to lay the same strings out in the browser
+    let o = fresh();
+    let probe = Bitmap::new(1, 1, FMT_PARGB32);
+    let g = Graphics::from_image(&probe);
+    g.text_hint(TEXT_AA_GRIDFIT);
+    let bold = Font::new(&o.ui_bold_family, o.s(11.0) as f32, STYLE_BOLD, UNIT_PIXEL);
+    let mut out = String::new();
+    for key in ["pen", "marker", "badgeStatic", "hint", "interactOn", "more", "live", "rotate", "hTitle", "hShift", "tourTools", "snipHint", "copied", "pasteHint"] {
+        let (tw, th) = g.measure(&utf16(&t(key)), &o.tip_font);
+        let (bw, bh) = g.measure(&utf16(&t(key)), &bold);
+        out += &format!("{key}\t{tw}\t{th}\t{bw}\t{bh}\n");
+    }
+    for key in ["P", "L · R · E", "Ctrl+Z", "Esc", "1–8", "?"] {
+        let (tw, th) = g.measure(&utf16(key), &o.tip_font);
+        out += &format!("={key}\t{tw}\t{th}\t0\t0\n");
+    }
+    let _ = std::fs::write(dir.join("measures.txt"), out);
 }
 
 fn set_clip(g: &Graphics, rects: &[R]) {
