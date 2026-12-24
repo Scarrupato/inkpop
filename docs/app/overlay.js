@@ -1,7 +1,7 @@
 // The drawing layer: a port of src/overlay.rs and src/toast.rs. Same layout numbers, same states, same
 // texts, so the page shows the app itself. `stage` is what Windows is for the app: the screen below
 // (stage.desk), the cursor, the clipboard and the settings window.
-import * as gx from './gfx.js?v=3';
+import * as gx from './gfx.js?v=4';
 const { G, R, rnd, rgb, alpha, lum, blend, inflate, offset, inside, right, bottom, union, intersect, clamp, roundR, icon, sticker, measure, text, textIn, wrap, font, WHITE, BLACK, NUMBER, STICKERS } = gx;
 
 const PALETTE = [0xffef4444, 0xfff97316, 0xfffacc15, 0xff22c55e, 0xff3b82f6, 0xffa855f7, 0xff111111, 0xffffffff];

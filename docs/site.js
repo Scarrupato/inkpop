@@ -1,6 +1,6 @@
-import { Stage } from './app/stage.js?v=3';
-import { icon, newCanvas, G, BLACK, rgb } from './app/gfx.js?v=3';
-import { prepare } from './app/page.js?v=3';
+import { Stage } from './app/stage.js?v=4';
+import { icon, newCanvas, G, BLACK, rgb } from './app/gfx.js?v=4';
+import { prepare } from './app/page.js?v=4';
 
 // the canvas needs the font before the first frame
 await Promise.all([document.fonts.load('500 13px Quicksand'), document.fonts.load('700 13px Quicksand')]).catch(() => {});
