@@ -16,22 +16,23 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" href="fonts/Quicksand-Variable.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="site.css?v=4">
+<link rel="stylesheet" href="site.css?v=5">
 <noscript><style>.veil{display:none}</style></noscript>
-<script type="module" src="site.js?v=4"></script>
+<script type="module" src="site.js?v=5"></script>
 </head>
 <body>
 <header class="top" id="header">
   <a class="logo" href="#top" aria-label="InkPop, back to the top"><img src="inkpop-horizontal-black.svg" alt="" width="171" height="44"></a>
-  <a class="btn btn--top" aria-label="Download for Windows" href="https://github.com/Scarrupato/inkpop/releases/latest/download/InkPop.exe"><svg class="win" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2h9.4v9.4H2zM12.6 2H22v9.4h-9.4zM2 12.6h9.4V22H2zM12.6 12.6H22V22h-9.4z"/></svg><span>Download for Windows</span></a>
+  <nav class="links"><a class="hub" href="https://github.com/Scarrupato/inkpop" aria-label="InkPop on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg><span>GitHub</span></a>
+  <a class="btn btn--top" aria-label="Download for Windows" href="https://github.com/Scarrupato/inkpop/releases/latest/download/InkPop.exe"><svg class="win" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2h9.4v9.4H2zM12.6 2H22v9.4h-9.4zM2 12.6h9.4V22H2zM12.6 12.6H22V22h-9.4z"/></svg><span>Download for Windows</span></a></nav>
 </header>
 
 <main>
   <section class="work" id="start">
     <div class="intro-row">
       <div><h1>Draw on your <span class="under">screen<svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9C50 3 110 13 197 4M120 15C145 13 170 11 188 11" fill="none" stroke="#3b82f6" stroke-width="5" stroke-linecap="round"/></svg></span></h1>
-      <p>Pens, stickers and screenshots over any Windows app. The bar above works here.</p></div>
-      <small>Free and open source. 862 KB, Windows 10 and 11.</small>
+      <small>Free and <a href="https://github.com/Scarrupato/inkpop">open source</a>. 862&nbsp;KB, Windows 10 and&nbsp;11.</small></div>
+      <p>InkPop is a small toolbar for Windows. Press <b>Win+Shift+D</b> and it opens over any app: draw, write, number the steps, cover what is private. Then copy the screen or snip a part, and paste it in a chat or a document. The toolbar on this page works, so try it.</p>
     </div>
     <div class="desk">
       <div class="tabs" role="tablist" aria-label="What InkPop does"><button type="button" role="tab" id="t-pen" aria-controls="p-pen" aria-selected="true" tabindex="0" data-tab="pen" data-icon="pen"><canvas width="44" height="44" aria-hidden="true"></canvas><span>Pen</span><kbd aria-hidden="true">P</kbd></button><button type="button" role="tab" id="t-marker" aria-controls="p-marker" aria-selected="false" tabindex="-1" data-tab="marker" data-icon="marker"><canvas width="44" height="44" aria-hidden="true"></canvas><span>Highlighter</span><kbd aria-hidden="true">H</kbd></button><button type="button" role="tab" id="t-arrow" aria-controls="p-arrow" aria-selected="false" tabindex="-1" data-tab="arrow" data-icon="arrow"><canvas width="44" height="44" aria-hidden="true"></canvas><span>Arrow</span><kbd aria-hidden="true">A</kbd></button><button type="button" role="tab" id="t-shapes" aria-controls="p-shapes" aria-selected="false" tabindex="-1" data-tab="shapes" data-icon="rect"><canvas width="44" height="44" aria-hidden="true"></canvas><span>Shapes</span><kbd aria-hidden="true">R</kbd></button><button type="button" role="tab" id="t-text" aria-controls="p-text" aria-selected="false" tabindex="-1" data-tab="text" data-icon="text"><canvas width="44" height="44" aria-hidden="true"></canvas><span>Text</span><kbd aria-hidden="true">T</kbd></button><button type="button" role="tab" id="t-censor" aria-controls="p-censor" aria-selected="false" tabindex="-1" data-tab="censor" data-icon="censor"><canvas width="44" height="44" aria-hidden="true"></canvas><span>Censor</span><kbd aria-hidden="true">C</kbd></button><button type="button" role="tab" id="t-sticker" aria-controls="p-sticker" aria-selected="false" tabindex="-1" data-tab="sticker" data-icon="sticker"><canvas width="44" height="44" aria-hidden="true"></canvas><span>Stickers</span><kbd aria-hidden="true">K</kbd></button><button type="button" role="tab" id="t-snip" aria-controls="p-snip" aria-selected="false" tabindex="-1" data-tab="snip" data-icon="snip"><canvas width="44" height="44" aria-hidden="true"></canvas><span>Screenshot</span><kbd aria-hidden="true">S</kbd></button><button type="button" role="tab" id="t-static" aria-controls="p-static" aria-selected="false" tabindex="-1" data-tab="static" data-icon="static"><canvas width="44" height="44" aria-hidden="true"></canvas><span>Static background</span><kbd aria-hidden="true">F</kbd></button><button type="button" role="tab" id="t-pointer" aria-controls="p-pointer" aria-selected="false" tabindex="-1" data-tab="pointer" data-icon="pointer"><canvas width="44" height="44" aria-hidden="true"></canvas><span>Click-through</span><kbd aria-hidden="true">I</kbd></button><button type="button" role="tab" id="t-board" aria-controls="p-board" aria-selected="false" tabindex="-1" data-tab="board" data-icon="board"><canvas width="44" height="44" aria-hidden="true"></canvas><span>Whiteboard</span><kbd aria-hidden="true">W</kbd></button><button type="button" role="tab" id="t-look" aria-controls="p-look" aria-selected="false" tabindex="-1" data-tab="look" data-icon="rotate"><canvas width="44" height="44" aria-hidden="true"></canvas><span>Bar style</span><kbd aria-hidden="true">V</kbd></button></div>
@@ -89,13 +90,13 @@
   </section>
 
   <section class="end" data-lum="0">
-    <svg class="end__logo" viewBox="0 0 994 256" role="img" aria-label="InkPop"><g transform="translate(0 0) scale(1)"><g transform="translate(-6 0)"><path pathLength="1" class="frame" d="M216 92 V84 A44 44 0 0 0 172 40 H84 A44 44 0 0 0 40 84 V172 A44 44 0 0 0 84 216 H172 A44 44 0 0 0 216 172 V156" fill="none" stroke="#fff" stroke-width="20" stroke-linecap="round"/><path pathLength="1" class="ink" d="M78 184 C86 130 128 70 182 84 C210 92 206 162 162 162 C120 162 128 124 178 124 H236" fill="none" stroke="#fff" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/></g></g><g transform="translate(310.0 176) scale(1)"><path d="M0 0 V-100 M50 -100 V0 M50 -62 A38 38 0 0 1 126 -62 V0 M174 -150 V0 M236 -100 L178 -42 M198 -60 L240 0 M290 -100 V52 M290 -50 A50 50 0 1 1 390 -50 A50 50 0 1 1 290 -50 M478 -102 A52 52 0 1 1 478 2 A52 52 0 1 1 478 -102 M566 -100 V52 M566 -50 A50 50 0 1 1 666 -50 A50 50 0 1 1 566 -50" fill="none" stroke="#fff" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/><circle cx="0" cy="-136" r="15.0" fill="#fff"/></g></svg>
     <div class="end__row">
       <a class="btn btn--light btn--huge" href="https://github.com/Scarrupato/inkpop/releases/latest/download/InkPop.exe"><svg class="win" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2h9.4v9.4H2zM12.6 2H22v9.4h-9.4zM2 12.6h9.4V22H2zM12.6 12.6H22V22h-9.4z"/></svg><span>Download for Windows</span></a>
       <p>One file, nothing to install. If Windows shows a warning, click <b>More info</b>, then <b>Run anyway</b>: the file is new and has no paid signature.</p>
     </div>
     <footer>
-      <span>InkPop 1.0</span>
+      <a class="logo" href="#top" aria-label="InkPop, back to the top"><img src="inkpop-horizontal-white.svg" alt="" width="171" height="44"></a>
+      <span>Version 1.0</span>
       <a href="https://github.com/Scarrupato/inkpop">Source code</a>
       <a href="https://github.com/Scarrupato/inkpop/releases">Releases</a>
       <a href="https://github.com/Scarrupato/inkpop/blob/main/LICENSE">MIT license</a>
