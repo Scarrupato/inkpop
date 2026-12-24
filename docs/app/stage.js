@@ -1,9 +1,9 @@
 // What Windows does for the app, done by the page: here the screen InkPop works on is the website itself.
-import * as gx from './gfx.js';
-import { Overlay } from './overlay.js';
-import { SettingsWindow } from './settings.js';
-import { Lang } from './lang.js';
-import { paint } from './page.js';
+import * as gx from './gfx.js?v=3';
+import { Overlay } from './overlay.js?v=3';
+import { SettingsWindow } from './settings.js?v=3';
+import { Lang } from './lang.js?v=3';
+import { paint } from './page.js?v=3';
 
 const still = matchMedia('(prefers-reduced-motion: reduce)'), html = document.documentElement;
 const GESTURE = 4;

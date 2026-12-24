@@ -1,5 +1,5 @@
 // The settings window: a port of src/settings_ui.rs. Text is laid out as GDI's DrawText does.
-import * as gx from './gfx.js';
+import * as gx from './gfx.js?v=3';
 const { G, R, alpha, blend, lum, inflate, offset, inside, right, bottom, roundR, clamp, font, WHITE, BLACK } = gx;
 
 const PRESETS = [0xff312e81, 0xff0f766e, 0xff6b21a8, 0xff9f1239, 0xff111827, 0xff475569, 0xfff5ecd7, 0xffcfe8fc];
