@@ -9,18 +9,15 @@ const stage = new Stage(), { ov } = stage; prepare();
 const RED = 0xffef4444, BLUE = 0xff3b82f6, YELLOW = 0xfffacc15, wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // ---- buttons that work the bar
-const lit = () => { for (const b of $$('[data-key]')) { const t = { p: 'pen', h: 'marker', a: 'arrow', e: 'ellipse', t: 'text', c: 'censor', k: 'sticker' }[b.dataset.key]; b.classList.toggle('on', ov.open && (b.dataset.key === 'i' ? ov.interact : b.dataset.key === 'f' ? !ov.live : !!t && !ov.interact && ov.tool === t)); } };
-for (const b of $$('[data-key]')) b.addEventListener('click', () => {
-  const k = b.dataset.key; if (k === 's') { if (!ov.open) stage.launchApp(); if (ov.interact) ov.setInteract(false); stage.snipOf($('.days')); return; }
-  if (k === 'k') ov.stickerKind = NUMBERS; stage.press(k);
-});
+const lit = () => { for (const b of $$('[data-key]')) { const t = { r: 'rect', e: 'ellipse', l: 'line' }[b.dataset.key]; b.classList.toggle('on', ov.open && (b.dataset.key === 'i' ? ov.interact : b.dataset.key === 'f' ? !ov.live : b.dataset.key === 'w' ? ov.board : b.dataset.key === 'v' ? ov.vertical : !!t && !ov.interact && ov.tool === t)); } };
+for (const b of $$('[data-key]')) b.addEventListener('click', () => stage.press(b.dataset.key));
 $('[data-settings]').addEventListener('click', () => { if (!ov.open) stage.launchApp(); ov.openSettings(); });
 for (const b of $$('[data-look]')) b.addEventListener('click', () => {
   const v = b.dataset.look; if (!ov.open) stage.launchApp();
   if (v[0] === 't') stage.st.theme = +v[1]; else { stage.st.theme = 2; stage.st.custom = (0xff000000 | parseInt(v, 16)) >>> 0; }
   ov.afterSettings(); $$('[data-look]').forEach((x) => x.setAttribute('aria-pressed', x === b));
 });
-for (const b of $$('.below')) b.addEventListener('click', () => { b.setAttribute('aria-checked', b.getAttribute('aria-checked') !== 'true'); $('.count').textContent = `${$$('.below[aria-checked=true]').length} of 8`; });
+for (const b of $$('.below')) b.addEventListener('click', () => { b.setAttribute('aria-checked', b.getAttribute('aria-checked') !== 'true'); $('.count').textContent = `${$$('.below[aria-checked=true]').length} of 6`; });
 
 // ---- the chat takes every screenshot, and a real Ctrl+V
 const log = $('.log');
@@ -51,54 +48,71 @@ match.draw = (dt) => {
 };
 stage.scenes.push(match); match.draw(1100); new IntersectionObserver(([e]) => { match.seen = e.isIntersecting; match.last = performance.now(); stage.wake(); }).observe(cv);
 
-// ---- what each panel shows by itself when it arrives, drawn by the app
-const NUMBERS = 7, S = (...a) => stage.shape(...a);
+// ---- one tab for each thing InkPop does. The example is simply there, drawn by the app; the bar stays the visitor's
+const NUMBERS = 7, S = (...a) => stage.shape(...a), phone = () => innerWidth < 760;
 const line = (el, pts, n = 14) => { const out = []; for (let i = 0; i < pts.length - 1; i++) for (let k = 0; k < n; k++) { const a = pts[Math.max(0, i - 1)], b = pts[i], c = pts[i + 1], d = pts[Math.min(pts.length - 1, i + 2)], t = k / n, f = (j) => .5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t ** 3); out.push(stage.at(el, f(0), f(1))); } return out; };
 const loop = (el, fx, fy, rx, ry) => { const c = stage.at(el, fx, fy), k = stage.dpr, p = []; for (let i = 0; i <= 44; i++) { const a = -2.4 + (i / 44) * 6.75, r = 1 + .05 * Math.sin(i / 7) + i / 900; p.push({ x: c.x + Math.cos(a) * rx * k * r, y: c.y + Math.sin(a) * ry * k * r }); } return p; };
 const box = (el, m = 6) => { const a = stage.at(el, 0, 0), b = stage.at(el, 1, 1), k = m * stage.dpr; return { a: { x: a.x - k, y: a.y - k / 2 }, b: { x: b.x + k, y: b.y + k / 2 } }; };
-const phone = () => innerWidth < 760;
-const SHOW = {
-  start: { list: () => { const u = $('.under'); return [S('pen', BLUE, 7, { pts: line(u, [[0, 1.0], [.3, .95], [.62, 1.02], [1, .93], [.6, 1.1], [.35, 1.14]]), ms: 700 })]; } },
-  draw: { tool: 'pen', list: () => { const p = $('.plan svg'); return [S('marker', YELLOW, 3, { pts: line(p, [[.15, .065], [.3, .06], [.42, .067]]), ms: 350 }), S('pen', RED, 4, { pts: loop(p, .167, .25, (p.clientWidth * .125), (p.clientHeight * .19)), ms: 500 }), S('arrow', RED, 4, { a: stage.at(p, .36, .46), b: stage.at(p, .265, .36) }), S('text', RED, phone() ? 1 : 4, { a: stage.at(p, .3, .46), text: 'Table here?' })]; } },
-  hide: { tool: 'censor', list: () => [S('censor', RED, 4, { ...box($('.f-name b')) }), S('censor', RED, 4, { ...box($('.f-code b')) })] },
-  number: { tool: 'sticker', list: () => { const p = $('.router svg'), n = (i, x) => S('sticker', RED, phone() ? 0 : 5, { a: stage.at(p, x, .3), kind: NUMBERS, num: i }); return [n(1, .438), n(2, .1), n(3, .302)]; } },
-  snip: { list: () => { const d = $('.day--sat'); return [S('ellipse', RED, 4, { ...box(d, 0) })]; } },
-  pause: { tool: 'arrow', list: () => [] },
-  under: { list: () => { const u = $('.list ul'), r = $('.below'); return [S('ellipse', RED, 4, { a: stage.at(r, -.02, .06), b: stage.at(r, phone() ? .5 : .32, .96) }), S('text', RED, phone() ? 1 : 4, { a: stage.at(r, phone() ? .54 : .42, .2), text: 'Expires in May' })]; } },
+/** a point of an inline drawing, in its own units */
+const dot = (svg, x, y) => { const p = new DOMPoint(x, y).matrixTransform(svg.getScreenCTM()); return { x: p.x * stage.dpr, y: p.y * stage.dpr }; };
+const TABS = {
+  pen: { tool: 'pen', list: () => { const g = $('.words div'), w = g.clientWidth / 12, h = g.clientHeight / 8; return [S('pen', RED, 4, { pts: loop(g, 7 / 12, 2.53 / 8, w * 3.25, h * .5) })]; } },
+  marker: { tool: 'marker', list: () => { const p = $('.rest'), r = p.getClientRects()[0], y = (r.top + r.height * .55) * stage.dpr, pts = []; for (let i = 0; i <= 20; i++) pts.push({ x: (r.left + (r.width * i) / 20) * stage.dpr, y: y + Math.sin(i / 3) * stage.dpr }); return [S('marker', YELLOW, 4, { pts })]; } },
+  arrow: { tool: 'arrow', list: () => { const p = $('.chart svg'); return [S('arrow', RED, 5, { a: dot(p, 400, 90), b: dot(p, 572, 76) })]; } },
+  shapes: { tool: 'rect', list: () => { const p = $('.seats svg'); return [S('rect', RED, 5, { a: dot(p, 412, 40), b: dot(p, 498, 202) })]; } },
+  text: { tool: 'text', list: () => { const p = $('.plan svg'); return [S('text', RED, phone() ? 1 : 4, { a: dot(p, 285, 205), text: 'Table here?' })]; } },
+  censor: { tool: 'censor', list: () => [S('censor', RED, 4, { ...box($('.f-name b')) }), S('censor', RED, 4, { ...box($('.f-code b')) })] },
+  sticker: { tool: 'sticker', list: () => { const p = $('.router svg'), n = (i, x) => S('sticker', RED, phone() ? 0 : 5, { a: dot(p, x, 120), kind: NUMBERS, num: i }); return [n(1, 525), n(2, 120), n(3, 362)]; } },
+  snip: { tool: 'pen', list: () => [S('ellipse', RED, 4, { ...box($('.day--sat'), 0) })] },
+  static: { tool: 'arrow', list: () => [] },
+  pointer: { through: true, list: () => { const r = $('.below'); return [S('ellipse', RED, 4, { a: stage.at(r, -.015, .04), b: stage.at(r, phone() ? .5 : .2, .96) }), S('text', RED, phone() ? 1 : 4, { a: stage.at(r, phone() ? .54 : .24, .22), text: 'Expires in May' })]; } },
+  board: { tool: 'pen', list: () => [] },
+  look: { list: () => [] },
 };
-const played = new Set(); let here = null;
-const enter = (id, instant) => {
-  const s = SHOW[id]; if (!s || !ov.open || stage.intro) return;
-  if (s.tool && !stage.touch && !ov.interact && !ov.snip && !ov.textShape && !stage.mode) { if (s.tool === 'sticker') ov.stickerKind = NUMBERS; ov.setTool(s.tool); }
-  if (!played.has(id)) { played.add(id); const l = s.list(); l.forEach((x) => { x.panel = id; }); stage.play(l, instant); }
-};
-const io = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { here = e.target.dataset.id; enter(here); } }, { threshold: .55 });
-for (const id in SHOW) { const el = $(`#${id} .scene`) || $(`#${id}`); el.dataset.id = id; if (id !== 'start') io.observe(el); }
+const tabs = $$('[role=tab]'), kept = new Map(); let tab = 'pen';
+const example = () => { if (ov.open) stage.put(TABS[tab].list()); };
+/** drawings made on a tab stay with it */
+function keep() {
+  const b = $(`#p-${tab} .scene`).getBoundingClientRect(), k = stage.dpr, mine = [], rest = [];
+  for (const s of ov.shapes) { const p = s.pts.length ? s.pts[s.pts.length >> 1] : s.b ? { x: (s.a.x + s.b.x) / 2, y: (s.a.y + s.b.y) / 2 } : s.a; (p.x >= b.left * k && p.x <= b.right * k && p.y >= b.top * k && p.y <= b.bottom * k ? mine : rest).push(s); }
+  kept.set(tab, { shapes: mine, top: b.top * k }); ov.shapes = rest; ov.redoList = []; ov.cleared = null;
+}
+function show(id, use) {
+  if (id !== tab) {
+    if (ov.open) { ov.commitText?.(); if (!ov.live) ov.toggleLive(); keep(); }
+    tab = id; for (const t of tabs) { const on = t.dataset.tab === id; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; $(`#p-${t.dataset.tab}`).hidden = !on; }
+    prepare(); const t = $(`#t-${id}`), row = t.parentNode; if (row.scrollWidth > row.clientWidth) row.scrollTo({ left: t.offsetLeft - (row.clientWidth - t.offsetWidth) / 2, behavior: stage.animations() ? 'smooth' : 'auto' });
+    if (ov.open) { const k = kept.get(id); if (k) { stage.put(k.shapes); const d = $(`#p-${id} .scene`).getBoundingClientRect().top * stage.dpr - k.top; if (d) { const all = ov.shapes; ov.shapes = k.shapes; ov.shift(0, d); ov.shapes = all; } ov.rebuild(); ov.dirty(); } else example(); }
+    history.replaceState(null, '', `#${id}`);
+  }
+  if (!use) return; const t = TABS[id]; if (!ov.open) stage.launchApp();
+  if (t.through) { ov.setInteract(true); if (stage.touch) ov.flash = null; } else { if (ov.interact) ov.setInteract(false); if (id === 'sticker') ov.stickerKind = NUMBERS; if (t.tool) ov.setTool(t.tool); }
+  lit();
+}
+for (const t of tabs) { const c = $('canvas', t); icon(new G(c.getContext('2d'), 0), t.dataset.icon, 0, 0, 44, BLACK); t.addEventListener('click', () => show(t.dataset.tab, true)); }
+$('.tabs').addEventListener('keydown', (e) => {
+  const i = tabs.indexOf(document.activeElement), n = { ArrowDown: i + 1, ArrowRight: i + 1, ArrowUp: i - 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key]; if (n === undefined || i < 0) return;
+  e.preventDefault(); const t = tabs[(n + tabs.length) % tabs.length]; t.focus(); show(t.dataset.tab, true);
+});
 Object.assign(stage.on, {
-  snip: receive, tool: lit, interact: lit, live: lit, open: (on) => { played.clear(); lit(); if (on && here && !stage.intro) setTimeout(() => enter(here), 300); },
-  tour: () => { if (scrollY < innerHeight / 2) enter('start'); },
-  width: () => { const again = [...played]; stage.finish?.(); ov.shapes = ov.shapes.filter((s) => !s.panel); ov.rebuild(); for (const id of again) stage.play(SHOW[id].list().map((s) => ({ ...s, panel: id })), true); },
+  snip: receive, tool: lit, interact: lit, live: lit, board: lit, vertical: lit, open: (on) => { kept.clear(); if (on) example(); lit(); },
+  resized: () => { kept.clear(); ov.shapes = ov.shapes.filter((s) => !s.demo); example(); },
 });
 
-// ---- opening: the bar in the middle, then in its place, then its own captions
+// ---- opening: the bar alone, large, in the middle of the blurred page; then it goes where Windows keeps it
 async function open() {
-  const seen = sessionStorage.getItem('inkpop'), quick = seen || !stage.animations() || scrollY > 40 || location.hash; sessionStorage.setItem('inkpop', '1');
-  stage.intro = !quick; ov.start({ hint: false, pulse: !quick });
-  if (stage.touch) { ov.interact = true; }
-  if (quick) { html.classList.add('quick'); html.classList.remove('intro'); settle(); if (!seen && !(scrollY > 40)) ov.startTour(); else if (scrollY < 40) enter('start'); return; }
-  const logo = $('.hero__logo'), b = logo.getBoundingClientRect(), to = { x: ov.bar.x, y: ov.bar.y }, cw = html.clientWidth, w = Math.min(cw * .72, 640), z = w / b.width, k = stage.dpr;
-  const tall = ov.vertical, mid = tall ? { x: (stage.w - ov.bar.w) / 2, y: stage.h * .3 } : { x: (stage.w - ov.bar.w) / 2, y: stage.h * .56 };
-  logo.style.transform = `translate(${(cw - w) / 2 - b.left}px, ${(tall ? innerHeight * .3 - b.height * z - 28 : innerHeight * .56 - b.height * z - 44) - b.top}px) scale(${z})`;
-  ov.placeBar(Math.round(mid.x), Math.round(mid.y)); ov.dirty(); void logo.getBoundingClientRect(); html.classList.add('lift', 'drawn');
-  let skip; const cut = new Promise((r) => { skip = r; }); for (const t of ['pointerdown', 'keydown', 'wheel', 'touchmove']) addEventListener(t, skip, { once: true, passive: true });
-  await Promise.race([wait(1900), cut]);
-  html.classList.remove('intro'); logo.style.transform = 'none';
-  await stage.glide(mid, to, 850); html.classList.remove('lift'); logo.style.transform = ''; stage.intro = false; ov.saveBarPos();
-  if (scrollY < 40) { ov.interact = false; ov.startTour(); } settle();
+  const id = location.hash.slice(1), seen = sessionStorage.getItem('inkpop'), quick = !stage.animations() || scrollY > 40 || TABS[id] || document.hidden; sessionStorage.setItem('inkpop', '1');
+  if (TABS[id]) show(id); ov.start({ hint: false, pulse: false }); if (stage.touch) ov.interact = true;
+  if (!quick) {
+    stage.intro = true; stage.zoomBar(0); html.classList.add('ready'); let skip; const cut = new Promise((r) => { skip = r; }); for (const t of ['pointerdown', 'keydown', 'wheel', 'touchmove']) addEventListener(t, skip, { once: true, passive: true });
+    await Promise.race([wait(1300), cut]); html.classList.remove('intro'); await stage.barHome(900); stage.intro = false;
+  }
+  else { html.classList.add('quick'); if (TABS[id] && !stage.touch) show(id, true); }
+  html.classList.remove('intro'); if (!seen && scrollY < 40) { ov.interact = false; ov.startTour(); } settle();
 }
 /** on a phone the page needs the finger to scroll: the app starts in its click-through mode */
 function settle() { if (stage.touch && ov.tour === null) { ov.interact = false; ov.setInteract(true); ov.flash = null; ov.setCollapsed(true); } lit(); }
-if (stage.touch) { const t = stage.on.tour; stage.on.tour = () => { settle(); t(); }; }
+if (stage.touch) stage.on.tour = settle;
 
 // ---- keyboard
 const INK = ['#EF4444', '#F97316', '#FACC15', '#22C55E', '#3B82F6', '#A855F7', '#111111', '#FFFFFF'];

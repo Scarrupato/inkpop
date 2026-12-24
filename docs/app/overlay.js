@@ -184,7 +184,7 @@ export class Overlay {
     else { this.setInteract(false); this.shot = this.stage.grab(); this.live = false; this.showFlash(this.t('liveOff')); }
     this.rebuild(); this.st.live = this.live; this.stage.changed?.('live', this.live); this.dirty();
   }
-  toggleBoard() { this.board = !this.board; this.rebuild(); this.dirty(); }
+  toggleBoard() { this.board = !this.board; this.rebuild(); this.dirty(); this.stage.changed?.('board'); }
 
   // ---------------------------------------------------------- shapes
   censorRect(s) { return intersect(norm(s.a, s.b), this.full); }
@@ -332,7 +332,7 @@ export class Overlay {
     if (v === this.vertical) return;
     this.closePop();
     if (!v && this.build(false).w > this.mr.w - this.s(8)) return;
-    const { x, y } = this.bar; this.applyBuild(v); this.hover = -1; this.placeBar(x, y); this.dirty();
+    const { x, y } = this.bar; this.applyBuild(v); this.hover = -1; this.placeBar(x, y); this.dirty(); this.stage.changed?.('vertical');
   }
   dockTarget(e) {
     const { mr } = this, edge = this.s(48), m = this.s(14);

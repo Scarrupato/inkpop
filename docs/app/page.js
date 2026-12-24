@@ -9,7 +9,7 @@ function drawing(el) { // inline SVG as a picture, once
   }
   return im;
 }
-export const prepare = () => document.querySelectorAll('main svg, header svg').forEach(drawing);
+export const prepare = () => document.querySelectorAll('main svg, header svg').forEach((e) => { if (e.getClientRects().length) drawing(e); });
 const words = document.createRange();
 function paintText(c, node, st) {
   const s = node.data; if (!/\S/.test(s)) return;

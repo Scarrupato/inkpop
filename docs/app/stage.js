@@ -6,7 +6,6 @@ import { Lang } from './lang.js';
 import { paint } from './page.js';
 
 const still = matchMedia('(prefers-reduced-motion: reduce)'), html = document.documentElement;
-const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const GESTURE = 4;
 
 export class Stage {
@@ -17,7 +16,7 @@ export class Stage {
     this.captions = { 2: 'Color and thickness. Right-click the page for a quick menu.' }; // here the wheel keeps scrolling the page
     this.st = { theme: 0, custom: gx.rgb(49, 46, 129), solid: false, fx: 0.5, fy: 0, vertical: false, live: true, startup: true, updates: true, lang: 'en', hotkey: 'Win+Shift+D' };
     this.lang = new Lang('en'); this.ov = new Overlay(this, this.st, this.lang); this.win = new SettingsWindow(this, this.st, this.lang);
-    this.touch = matchMedia('(pointer: coarse)').matches; if (this.touch) Object.assign(this.st, { fx: 1, fy: 1 }); this.y = scrollY; this.run = 0;
+    this.touch = matchMedia('(pointer: coarse)').matches; if (this.touch) Object.assign(this.st, { fx: 1, fy: 1 }); this.y = scrollY;
     this.resize(); this.bind(); this.ov.tool = 'pen';
     new ResizeObserver(() => this.resize()).observe(html);
   }
@@ -65,12 +64,12 @@ export class Stage {
     for (const c of [this.ui, this.sheet]) { c.style.width = `${cw}px`; c.style.height = `${ch}px`; }
     this.sheet.style.top = `${scrollY}px`; this.ov.resize(w, h, this.sc);
     if (this.win.isOpen) this.win.place();
-    if (wide && this.ov.open) this.changed('width');
+    if ((wide || !this.touch) && this.ov.open) this.changed('resized');
     this.ov.need = true; this.wake();
   }
   scrolled() {
     const d = scrollY - this.y; if (!d) return; this.y = scrollY; this.sheet.style.top = `${scrollY}px`;
-    this.ov.shift(0, -d * this.dpr, this.playing); if (this.ov.tour !== null && !this.intro) this.ov.endTour(); this.wake();
+    this.ov.shift(0, -d * this.dpr); if (this.ov.tour !== null && !this.intro) this.ov.endTour(); this.wake();
   }
   wake() { this.need = true; if (!this.raf) this.raf = requestAnimationFrame((t) => this.frame(t)); }
   frame(now) {
@@ -92,49 +91,26 @@ export class Stage {
       e.style.cssText = `left:${r.x / k}px;top:${r.y / k}px;width:${r.w / k}px;height:${r.h / k}px;border-radius:${Math.min(rad, r.h / 2) / k}px;opacity:${a}`;
     });
   }
-  /** slides the bar slowly, for the opening */
-  glide(from, to, ms) {
-    const { ov } = this, t0 = performance.now();
-    return new Promise((done) => { this.tween = () => { const t = Math.min(1, (performance.now() - t0) / ms), e = t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2; ov.placeBar(Math.round(from.x + (to.x - from.x) * e), Math.round(from.y + (to.y - from.y) * e)); ov.dirty(); if (t === 1) { this.tween = null; done(); } }; this.wake(); });
+  /** the opening: 0 is the bar large in the middle, 1 is the bar in its place */
+  zoomBar(e) {
+    const { ov } = this; ov.scale = this.sc; ov.fonts(); ov.layoutToolbar(); const h = { ...ov.bar };
+    if (e < 1) {
+      const big = ov.vertical ? Math.min(1.3, (this.h * 0.84) / h.h) : Math.min(2.1, (this.w * 0.84) / h.w), z = big + (1 - big) * e, mix = (a, b) => a + (b - a) * e;
+      ov.scale = this.sc * z; ov.fonts(); ov.layoutToolbar(); ov.placeBar(Math.round(mix(this.w / 2, h.x + h.w / 2) - ov.barW / 2), Math.round(mix(this.h / 2, h.y + h.h / 2) - ov.barH / 2));
+    }
+    ov.dirty();
   }
+  barHome(ms) { const t0 = performance.now(); return new Promise((done) => { this.tween = () => { const t = Math.min(1, (performance.now() - t0) / ms); this.zoomBar(t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2); if (t === 1) { this.tween = null; done(); } }; this.wake(); }); }
 
   // ---- drawings made by the page, with the same code as the mouse
   shape(tool, color, width, o) { return { tool, color, width: width * Math.max(1, this.sc * 0.85), solid: this.st.solid, pts: [], a: null, b: null, text: '', kind: 0, num: 1, demo: true, ...o }; }
   /** a point inside an element, from 0 to 1 */
   at(el, fx, fy) { const b = el.getBoundingClientRect(); return { x: (b.left + b.width * fx) * this.dpr, y: (b.top + b.height * fy) * this.dpr }; }
-  /** plays strokes one after the other; a click or a key ends the show and leaves the finished drawing */
-  async play(strokes, instant) {
-    this.finish?.(); const id = ++this.run, { ov } = this; let i = 0; this.playing = strokes;
-    this.finish = () => { this.finish = null; this.run++; this.playing = []; ov.cur = null; ov.textShape = null; if (ov.open) strokes.slice(i).forEach((s) => ov.commit(s)); };
-    if (instant || still.matches) { this.finish(); return; }
-    for (; i < strokes.length; i++) {
-      const s = strokes[i]; await wait(240); if (id !== this.run) return;
-      if (s.tool === 'text') {
-        ov.textShape = { ...s, text: '' }; for (const ch of s.text) { ov.textShape.text += ch; ov.dirty(); await wait(40); if (id !== this.run) return; }
-        ov.textShape = null;
-      } else if (s.tool !== 'sticker') {
-        const start = performance.now(), ms = s.ms || 420;
-        for (let t = 0; t < 1;) {
-          t = Math.min(1, (performance.now() - start) / ms); const e = t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2;
-          ov.cur = s.pts.length ? { ...s, pts: s.pts.slice(0, Math.max(1, Math.round(s.pts.length * e))) } : { ...s, b: { x: s.a.x + (s.b.x - s.a.x) * e, y: s.a.y + (s.b.y - s.a.y) * e } };
-          ov.dirty(); await new Promise((r) => { requestAnimationFrame(r); setTimeout(r, 60); }); if (id !== this.run) return;
-        }
-        ov.cur = null;
-      }
-      ov.commit(s);
-    }
-    this.finish = null; this.playing = [];
-  }
-  /** a screenshot of one element, dragged by the page */
-  async snipOf(el) {
-    this.finish?.(); const { ov } = this, a = this.at(el, 0, 0), z = this.at(el, 1, 1), m = 10 * this.dpr, q = { x: Math.round(a.x - m), y: Math.round(a.y - m) }, e = { x: Math.round(z.x + m), y: Math.round(z.y + m) };
-    ov.enterSnip(false); const id = ++this.run, start = performance.now(); ov.snip.start = q;
-    for (let t = 0; t < 1 && !still.matches;) { t = Math.min(1, (performance.now() - start) / 650); const k = t * t * (3 - 2 * t); ov.snip.pos = { x: Math.round(q.x + (e.x - q.x) * k), y: Math.round(q.y + (e.y - q.y) * k) }; ov.dirty(); await new Promise((r) => { requestAnimationFrame(r); setTimeout(r, 60); }); if (id !== this.run || !ov.snip) return; }
-    ov.snip.pos = e; ov.finishSnip();
-  }
+  /** adds finished drawings, without touching what the mouse is doing */
+  put(list) { const { ov } = this; ov.shapes.push(...list); ov.rebuild(); ov.dirty(); }
   launchApp() { const { ov } = this; if (ov.open) return; ov.start({ hint: !this.touch }); if (this.touch) ov.setInteract(true); }
   /** a button of the page picks a tool, or does what its key does */
-  press(k) { this.finish?.(); if (!this.ov.open) this.launchApp(); if (this.ov.tour !== null) this.ov.endTour(); if (k === 'i') { this.ov.setInteract(!this.ov.interact); return; } if (this.ov.interact && !'f'.includes(k)) this.ov.setInteract(false); this.ov.key(typeof k === 'string' ? { key: k } : k); }
+  press(k) { if (!this.ov.open) this.launchApp(); if (this.ov.tour !== null) this.ov.endTour(); if (k === 'i') { this.ov.setInteract(!this.ov.interact); return; } if (this.ov.interact && !'f'.includes(k)) this.ov.setInteract(false); this.ov.key(typeof k === 'string' ? { key: k } : k); }
 
   // ---- input: the whole window, seen before the page sees it
   bind() {
@@ -150,12 +126,12 @@ export class Stage {
       if (win.isOpen) { win.move(p); win.down(p); eat('win'); return; }
       if (!ov.open) return;
       if (ov.tour !== null) { const l = ov.tourLayout(); if (gx.inside(l.card, p.x, p.y)) { ov.down(p); eat('ui'); return; } ov.endTour(); }
-      if (e.button === 2) { if (ov.interact && !modal(p)) return; this.finish?.(); ov.rightDown(p); eat('menu'); return; }
-      if (modal(p)) { this.finish?.(); if (e.pointerType !== 'mouse') ov.move(p); ov.down(p); eat('ui'); return; }
+      if (e.button === 2) { if (ov.interact && !modal(p)) return; ov.rightDown(p); eat('menu'); return; }
+      if (modal(p)) { if (e.pointerType !== 'mouse') ov.move(p); ov.down(p); eat('ui'); return; }
       if (ov.interact || (e.pointerType !== 'mouse' && !e.target.closest('.scene'))) return;
       this.link = link(e);
       if (this.link && (ov.tool === 'text' || ov.tool === 'sticker')) return;
-      this.finish?.(); this.from = p; ov.down(p);
+      this.from = p; ov.down(p);
       if (this.link) this.mode = 'draw'; else eat('draw'); // a plain click on a link stays a click
     }, o);
     addEventListener('mousedown', (e) => { if (this.eaten || this.mode) e.preventDefault(); }, o);
@@ -194,7 +170,6 @@ export class Stage {
         if (plain && e.key.length === 1 && 'plarehtkcsfwi12345678?'.includes(e.key.toLowerCase())) { this.press(e.key.toLowerCase()); use(); } return;
       }
       if (ov.tour !== null && plain && ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' '].includes(e.key)) return;
-      if (!(e.shiftKey && e.key === 'Shift')) this.finish?.();
       if (ov.key(e)) use();
     }, o);
     addEventListener('keyup', () => win.keyup());
